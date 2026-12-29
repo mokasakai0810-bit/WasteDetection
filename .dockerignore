@@ -1,0 +1,17 @@
+# Abaikan virtual environment lokal Windows & file sementara saat build di Railway
+venv/
+venv_py312/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git/
+.gitignore
+.vscode/
+.env
+.env.local
+uploads/*
+feedback_data/*
+*.md

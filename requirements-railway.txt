@@ -1,0 +1,12 @@
+# Dependensi Produksi Linux untuk Railway (Ringan & Stabil untuk Python 3.12)
+Flask==3.0.0
+flask-cors==4.0.0
+Werkzeug==3.0.1
+gunicorn==21.2.0
+numpy==1.26.4
+protobuf==4.25.9
+Pillow==10.4.0
+tensorflow-cpu==2.16.1
+opencv-python-headless==4.10.0.84
+attrs>=19.1.0
+sentencepiece>=0.2.0

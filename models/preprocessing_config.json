@@ -1,0 +1,14 @@
+{
+  "img_size": 224,
+  "preprocessing": "mobilenet_v2_preprocess_input",
+  "description": "Scale [0,255] \u2192 [-1,1] menggunakan tf.keras.applications.mobilenet_v2.preprocess_input",
+  "class_names": [
+    "cardboard",
+    "glass",
+    "metal",
+    "organic",
+    "paper",
+    "plastic"
+  ],
+  "batch_size": 32
+}
