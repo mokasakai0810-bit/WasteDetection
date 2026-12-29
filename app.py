@@ -21,7 +21,7 @@ if sys.stdout.encoding != 'utf-8':
     except Exception:
         pass
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
@@ -37,6 +37,7 @@ CORS(app, resources={r"/*": {"origins": "*"}})
 
 # ─── Konfigurasi ─────────────────────────────────────────────────────────────
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(BASE_DIR, 'static')
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
 FEEDBACK_FOLDER = os.environ.get('FEEDBACK_DIR', os.path.join(BASE_DIR, 'feedback_data'))
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'bmp'}
@@ -154,18 +155,38 @@ def preprocess_image(image_bytes):
     return img_batch
 
 @app.route('/')
+@app.route('/app')
 def home():
+    """Sajikan antarmuka web utama (live-hosted agar Android & Web selalu otomatis update)."""
+    if os.path.exists(os.path.join(FRONTEND_DIR, 'index.html')):
+        resp = send_from_directory(FRONTEND_DIR, 'index.html')
+        resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        return resp
+    return api_info()
+
+@app.route('/style_dark.css')
+@app.route('/script.js')
+def serve_frontend_assets():
+    """Sajikan file CSS & JS frontend."""
+    filename = request.path.lstrip('/')
+    resp = send_from_directory(FRONTEND_DIR, filename)
+    resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return resp
+
+@app.route('/api')
+def api_info():
     """Informasi endpoint API."""
     return jsonify({
         'status': 'success',
         'success': True,
-        'message': 'Waste Classification MobileNetV2 API is active!',
-        'version': '2.0.0',
+        'message': 'Waste Detection MobileNetV2 API is active!',
+        'version': '2.1.0',
         'model_loaded': model is not None,
         'model_type': model_type,
         'classes': list(class_labels.values()),
         'endpoints': {
-            '/': 'GET - API info',
+            '/': 'GET - Web App UI',
+            '/api': 'GET - API info',
             '/health': 'GET - Health check',
             '/predict': 'POST - Classify waste image',
             '/feedback': 'POST - Save user feedback & manual correction'

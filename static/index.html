@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Detection</title>
+    <link rel="stylesheet" href="style_dark.css">
+</head>
+<body>
+    <!-- Decorative Background Icons -->
+    <div class="decorative-icons">
+        <div class="floating-icon">♻️</div>
+        <div class="floating-icon">🌱</div>
+        <div class="floating-icon">🍎</div>
+        <div class="floating-icon">🌿</div>
+        <div class="floating-icon">🌍</div>
+        <div class="floating-icon">♻️</div>
+        <div class="floating-icon">📦</div>
+        <div class="floating-icon">🍾</div>
+        <div class="floating-icon">🥫</div>
+        <div class="floating-icon">📄</div>
+        <div class="floating-icon">🌳</div>
+        <div class="floating-icon">💚</div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1>♻️ Deteksi Jenis Sampah</h1>
+                <p>Upload atau ambil foto sampah untuk klasifikasi otomatis 6 kategori berbasis Computer Vision</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📷</div>
+                    <h2>Upload atau Ambil Foto</h2>
+                    <p>Pilih gambar sampah dari galeri atau ambil foto langsung</p>
+                    
+                    <div class="button-group">
+                        <label for="fileInput" class="btn btn-primary">
+                            📁 Pilih Gambar
+                        </label>
+                        <button id="cameraBtn" class="btn btn-secondary">
+                            📸 Buka Kamera
+                        </button>
+                    </div>
+                    
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    
+                    <p class="file-info">Format: JPG, PNG | Max: 5MB</p>
+                </div>
+
+                <!-- Image Preview -->
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <div class="image-preview">
+                        <img id="previewImage" alt="Preview">
+                        <button class="btn-close" id="closePreview">✕</button>
+                    </div>
+                    <button id="analyzeBtn" class="btn btn-analyze">
+                        🔍 Analisis Sampah
+                    </button>
+                </div>
+
+                <!-- Camera Section -->
+                <div class="camera-section" id="cameraSection" style="display: none;">
+                    <video id="cameraStream" autoplay playsinline></video>
+                    <div class="camera-controls">
+                        <button id="captureBtn" class="btn btn-primary">📷 Ambil Foto</button>
+                        <button id="closeCameraBtn" class="btn btn-secondary">✕ Tutup</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Menganalisis gambar...</p>
+            </div>
+
+                <!-- Result Section -->
+            <div class="result-section" id="resultSection" style="display: none;">
+                <div class="result-card">
+                    <!-- Image Preview in Result -->
+                    <div class="result-image-preview" id="resultImagePreview">
+                        <img id="resultImage" alt="Analyzed Image">
+                    </div>
+
+                    <div class="result-header">
+                        <h2>📊 Hasil Analisis</h2>
+                    </div>
+
+                    <!-- Fitur 3: Non-Waste & Living Being Gatekeeper Card -->
+                    <div class="non-waste-card" id="nonWasteCard" style="display: none;">
+                        <div class="non-waste-badge">
+                            <span>🛡️</span>
+                            <span>Gatekeeper AI: Objek Bukan Sampah</span>
+                        </div>
+                        <div class="non-waste-icon" id="nonWasteIcon">🚫</div>
+                        <h3 class="non-waste-title" id="nonWasteTitle">BUKAN OBJEK SAMPAH</h3>
+                        <div class="non-waste-detected" id="nonWasteDetected">Terdeteksi: -</div>
+                        <p class="non-waste-reason" id="nonWasteReason"></p>
+                        <div class="non-waste-tip" id="nonWasteTip"></div>
+                        <div class="non-waste-actions">
+                            <button type="button" id="forceAnalyzeBtn" class="btn-override">
+                                🔍 Tetap Analisis Sebagai Sampah
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Wrapper Hasil Klasifikasi Sampah (Stage 2) -->
+                    <div id="wasteResultContent">
+                        <!-- Ambiguity Banner (Fitur 1: Deteksi Ambiguitas & Top-2 Prediction) -->
+                        <div class="ambiguity-banner" id="ambiguityBanner" style="display: none;">
+                            <div class="ambiguity-badge">
+                                <span class="ambiguity-icon">⚠️</span>
+                                <span>Deteksi Ambiguitas: Selisih Prediksi Tipis</span>
+                            </div>
+                            <p class="ambiguity-text" id="ambiguityText"></p>
+                            <div class="top2-box" id="top2Box"></div>
+                        </div>
+                        
+                        <div class="result-main">
+                            <div class="waste-icon" id="wasteIcon">🗑️</div>
+                            <h3 id="wasteType">Jenis Sampah</h3>
+                            <div class="confidence-badge" id="confidenceBadge">
+                                <span id="confidenceValue">0%</span>
+                                <span class="confidence-label">Tingkat Kepercayaan</span>
+                            </div>
+                        </div>
+
+                        <div class="result-details">
+                            <h4>Detail Probabilitas:</h4>
+                            <div class="probability-list" id="probabilityList"></div>
+                        </div>
+
+                        <div class="waste-info" id="wasteInfo">
+                            <h4>ℹ️ Informasi:</h4>
+                            <p id="wasteDescription"></p>
+                        </div>
+
+                        <!-- Feedback & Manual Correction (Fitur 2: Human-in-the-Loop Active Learning) -->
+                        <div class="feedback-section" id="feedbackSection">
+                            <div class="feedback-header">
+                                <h4>✍️ Prediksi Kurang Tepat? Bantu Koreksi</h4>
+                                <p>Klik kategori yang sebenarnya untuk memperkaya dataset retraining:</p>
+                            </div>
+                            <div class="feedback-buttons" id="feedbackButtons"></div>
+                            <div class="feedback-toast" id="feedbackToast" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <button id="newAnalysisBtn" class="btn btn-primary">
+                        🔄 Analisis Baru
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
